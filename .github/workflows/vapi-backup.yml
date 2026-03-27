@@ -2,8 +2,8 @@ name: VAPI Backup
 
 on:
   schedule:
-    # Jede volle Stunde
-    - cron: '0 * * * *'
+    # Alle 4 Stunden
+    - cron: '0 */4 * * *'
   workflow_dispatch:
     # Manuell auslösbar
 
@@ -13,6 +13,7 @@ permissions:
 jobs:
   backup:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
