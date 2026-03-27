@@ -1,0 +1,40 @@
+name: VAPI Backup
+
+on:
+  schedule:
+    # Jede volle Stunde
+    - cron: '0 * * * *'
+  workflow_dispatch:
+    # Manuell auslösbar
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Backup ausführen
+        env:
+          VAPI_API_KEY: ${{ secrets.VAPI_API_KEY }}
+        run: |
+          chmod +x scripts/backup.sh
+          bash scripts/backup.sh
+
+      - name: Änderungen prüfen und committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add backup/
+
+          if git diff --cached --quiet; then
+            echo "Keine Änderungen erkannt. Kein Commit nötig."
+          else
+            TIMESTAMP=$(date -u +"%Y-%m-%d %H:%M UTC")
+            git commit -m "Backup: VAPI Änderungen - ${TIMESTAMP}"
+            git push
+          fi
