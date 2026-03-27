@@ -20,7 +20,7 @@ jobs:
 
       - name: Backup ausführen
         env:
-          VAPI_API_KEY: ${{ secrets.VAPI_API_KEY }}
+          VAPI_API_KEY: ${{ secrets.VAPI_API_KEY || vars.VAPI_API_KEY }}
         run: |
           chmod +x scripts/backup.sh
           bash scripts/backup.sh
